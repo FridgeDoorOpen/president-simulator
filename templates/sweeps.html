@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}President — Sweeps{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Pile dynamics</div>
+<h1>Sweep Frequency</h1>
+<p class="subhead">A sweep fires whenever four cards of the same rank land consecutively on the pile — whether from one player's four-of-a-kind or built up across matching plays. Everyone discards a card face-up, gone for the round.</p>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Sweeps</div>
+    <div class="stat-value alert">{{ "{:,}".format(summary.total_sweeps) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Tricks</div>
+    <div class="stat-value">{{ "{:,}".format(summary.total_tricks) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Sweep Rate</div>
+    <div class="stat-value accent">{{ "%.2f"|format(summary.sweep_rate * 100) }}% of tricks</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Sweeps per round, most recent 250</h2>
+  <p class="note">Most rounds have zero. Spikes are usually a sign several players were forced to shed the same rank late in a hand.</p>
+  <canvas id="sweepChart" height="90"></canvas>
+</div>
+
+<script>
+const series = {{ series | tojson }};
+new Chart(document.getElementById('sweepChart'), {
+  type: 'bar',
+  data: {
+    labels: series.map(r => r.round_number),
+    datasets: [{
+      label: 'Sweeps',
+      data: series.map(r => r.sweeps),
+      backgroundColor: '#B23A2E',
+      borderRadius: 2,
+    }],
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: { ticks: { display: false }, grid: { display: false } },
+      y: { beginAtZero: true, ticks: { color: '#B9B0A0', stepSize: 1 }, grid: { color: 'rgba(237,230,214,0.06)' } },
+    },
+    plugins: { legend: { display: false } },
+  },
+});
+</script>
+
+{% endblock %}

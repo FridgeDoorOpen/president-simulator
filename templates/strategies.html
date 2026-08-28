@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}President — Strategies{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Bot performance</div>
+<h1>Strategy Head-to-Head</h1>
+<p class="subhead">Only two naive baselines exist so far — greedy-lowest (always plays its cheapest legal card, never holds back) and random-legal (random legal move, occasional pass). Real strategy work starts once smarter bots join this table.</p>
+
+<div class="panel">
+  <h2>Average finish position (lower is better)</h2>
+  <p class="note">1 = President, 5 = Scum. This is the single clearest signal of "does this strategy actually climb the ladder."</p>
+  <canvas id="finishChart" height="80"></canvas>
+</div>
+
+<div class="panel">
+  <h2>Full comparison</h2>
+  <table>
+    <thead>
+      <tr><th>Strategy</th><th class="num">Rounds</th><th class="num">Avg. Finish</th><th class="num">President %</th><th class="num">Scum %</th></tr>
+    </thead>
+    <tbody>
+      {% for row in h2h %}
+      <tr>
+        <td>{{ row.strategy_name }}</td>
+        <td class="num">{{ "{:,}".format(row.n_rounds) }}</td>
+        <td class="num">{{ "%.2f"|format(row.avg_finish) }}</td>
+        <td class="num">{{ "%.1f"|format(100 * row.president_count / row.n_rounds) }}%</td>
+        <td class="num">{{ "%.1f"|format(100 * row.scum_count / row.n_rounds) }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+const h2h = {{ h2h | tojson }};
+new Chart(document.getElementById('finishChart'), {
+  type: 'bar',
+  data: {
+    labels: h2h.map(r => r.strategy_name),
+    datasets: [{
+      label: 'Avg finish position',
+      data: h2h.map(r => r.avg_finish),
+      backgroundColor: '#C9A227',
+      borderRadius: 2,
+    }],
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    scales: {
+      x: { min: 1, max: 5, ticks: { color: '#B9B0A0' }, grid: { color: 'rgba(237,230,214,0.06)' } },
+      y: { ticks: { color: '#EDE6D6', font: { family: 'IBM Plex Mono' } }, grid: { display: false } },
+    },
+    plugins: { legend: { display: false } },
+  },
+});
+</script>
+
+{% endblock %}

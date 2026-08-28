@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}President — Ladder{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Most recent simulated round</div>
+<h1>The Rank Ladder</h1>
+<p class="subhead">Five roles, one hierarchy. President exchanges down, Scum exchanges up, and the sweep can reshuffle everyone's hand mid-round.</p>
+
+<div class="ladder">
+  {% set role_classes = {'President': 'president', 'Scum': 'scum'} %}
+  {% for role in ['President', 'Vice President', 'Neutral', 'Vice Scum', 'Scum'] %}
+    <div class="ladder-slot {{ role_classes.get(role, '') }}">
+      <div class="ladder-role">{{ role }}</div>
+      {% set found = false %}
+      {% for p in ladder %}
+        {% if p.role == role %}
+          <div class="ladder-name">{{ p.player_name }}</div>
+          {% set found = true %}
+        {% endif %}
+      {% endfor %}
+      {% if not found %}
+        <div class="ladder-name ladder-empty">—</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Games Simulated</div>
+    <div class="stat-value">{{ summary.n_games }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Rounds Played</div>
+    <div class="stat-value">{{ "{:,}".format(summary.n_rounds) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Sweeps</div>
+    <div class="stat-value alert">{{ "{:,}".format(summary.total_sweeps) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Sweep Rate / Trick</div>
+    <div class="stat-value accent">{{ "%.1f"|format(summary.sweep_rate * 100) }}%</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Strategy Standings</h2>
+  <p class="note">Average finish position (1 = President, 5 = Scum) across every round played, by bot strategy.</p>
+  <table>
+    <thead>
+      <tr><th>Strategy</th><th class="num">Rounds</th><th class="num">Avg. Finish</th><th class="num">President Rate</th><th class="num">Scum Rate</th></tr>
+    </thead>
+    <tbody>
+      {% for row in h2h %}
+      <tr>
+        <td>{{ row.strategy_name }}{% if loop.first %} <span class="pill">leading</span>{% endif %}</td>
+        <td class="num">{{ "{:,}".format(row.n_rounds) }}</td>
+        <td class="num">{{ "%.2f"|format(row.avg_finish) }}</td>
+        <td class="num">{{ "%.1f"|format(100 * row.president_count / row.n_rounds) }}%</td>
+        <td class="num">{{ "%.1f"|format(100 * row.scum_count / row.n_rounds) }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

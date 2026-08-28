@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}President — Simulation Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark">PRESIDENT <span>/ simulation dashboard</span></div>
+    <nav class="nav-links">
+      <a class="nav-link {% if active == 'ladder' %}active{% endif %}" href="/">Ladder</a>
+      <a class="nav-link {% if active == 'roles' %}active{% endif %}" href="/roles">Roles</a>
+      <a class="nav-link {% if active == 'sweeps' %}active{% endif %}" href="/sweeps">Sweeps</a>
+      <a class="nav-link {% if active == 'strategies' %}active{% endif %}" href="/strategies">Strategies</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>President house-rules simulator — data from simulated games, not live play.</footer>
+</body>
+</html>

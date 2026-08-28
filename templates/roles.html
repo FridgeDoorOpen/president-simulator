@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}President — Roles{% endblock %}
+{% block content %}
+
+<div class="eyebrow">Seat-level outcomes</div>
+<h1>Role Distribution by Seat</h1>
+<p class="subhead">Does seat position matter, or is it all in the cards and the exchange? Each bar is how many rounds that seat finished in each role, across every simulated game.</p>
+
+<div class="panel">
+  <h2>Finishes by seat</h2>
+  <p class="note">Stacked by role. A seat dominated by gold (President) or brick (Scum) suggests a positional edge worth digging into.</p>
+  <canvas id="seatChart" height="110"></canvas>
+</div>
+
+<div class="panel">
+  <h2>Overall role totals</h2>
+  <p class="note">Sanity check — Neutral should outnumber the others since it covers multiple seats at 5-6 players.</p>
+  <table>
+    <thead><tr><th>Role</th><th class="num">Times Assigned</th></tr></thead>
+    <tbody>
+      {% for role in role_order %}
+      <tr><td>{{ role }}</td><td class="num">{{ "{:,}".format(role_counts.get(role, 0)) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+const seats = {{ seats | tojson }};
+const dataByRole = {{ data_by_role | tojson }};
+const roleColors = {
+  "President": "#C9A227",
+  "Vice President": "#7FA37F",
+  "Neutral": "#5B6B62",
+  "Vice Scum": "#8C5A4A",
+  "Scum": "#B23A2E",
+};
+
+new Chart(document.getElementById('seatChart'), {
+  type: 'bar',
+  data: {
+    labels: seats.map(s => 'Seat ' + s),
+    datasets: Object.keys(dataByRole).map(role => ({
+      label: role,
+      data: dataByRole[role],
+      backgroundColor: roleColors[role] || '#999',
+    })),
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: { stacked: true, ticks: { color: '#B9B0A0' }, grid: { color: 'rgba(237,230,214,0.06)' } },
+      y: { stacked: true, ticks: { color: '#B9B0A0' }, grid: { color: 'rgba(237,230,214,0.06)' } },
+    },
+    plugins: {
+      legend: { labels: { color: '#EDE6D6', font: { family: 'IBM Plex Mono', size: 11 } } },
+    },
+  },
+});
+</script>
+
+{% endblock %}
